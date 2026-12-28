@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Discord alarm setup</title>
+<style>
+  :root { --night: #1c2440; --sheet: #29335a; --line: #46528a; --lamp: #ffc857; --paper: #edf0fb; --soft: #b9c2e6; --go: #7ddb95; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--night); color: var(--paper); font: 17px/1.55 "Segoe UI", system-ui, sans-serif; padding: 40px 20px 80px; }
+  main { max-width: 700px; margin: auto; }
+  h1, h2, .n, .name { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; }
+  h1 { font-size: 38px; line-height: 1.1; font-weight: 600; }
+  .lead { color: var(--soft); margin: 10px 0 28px; }
+  #state { position: sticky; top: 12px; z-index: 1; border-radius: 10px; padding: 12px 18px; background: var(--lamp); color: #2a1f00; font-weight: 600; }
+  #state.ok { background: var(--go); color: #06260f; }
+  ol { list-style: none; padding: 0; margin-top: 20px; }
+  li { display: grid; grid-template-columns: 52px 1fr; padding: 24px 0; border-top: 1px solid var(--line); }
+  li:first-child { border: 0; }
+  .n { font-size: 32px; line-height: 1; color: var(--lamp); }
+  h2 { font-size: 21px; line-height: 1.3; font-weight: 600; margin-bottom: 6px; }
+  p + p, ul { margin-top: 8px; }
+  ul { padding-left: 20px; }
+  ul li { display: list-item; padding: 2px 0; border: 0; }
+  a { color: var(--lamp); }
+  .go { display: inline-block; margin-top: 12px; padding: 9px 18px; border-radius: 8px; background: var(--lamp); color: #2a1f00; font-weight: 600; text-decoration: none; }
+  .go:hover { background: #ffd880; }
+  :focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+  .name { display: block; width: fit-content; margin: 12px 0; padding: 10px 18px; border-radius: 8px; background: #10162b; color: var(--lamp); font-size: 30px; letter-spacing: 1px; user-select: all; }
+  #other { background: #a92a22; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; }
+  #other a { color: #fff; }
+</style>
+<main>
+  <h1>Set up your wake-up alarm</h1>
+  <p class="lead">It rings your PC and phone when someone on your list joins the call or pings you. Every join rings, even a 1 second visit.</p>
+  <p id="other" hidden>This page is open in the wrong browser. Install <a href="https://www.mozilla.org/firefox/new/">Firefox</a>, then press <b>Setup steps</b> in the alarm window again. Your normal browser can stay as it is.</p>
+  <p id="state" role="status">Checking...</p>
+  <ol>
+    <li><span class="n">1</span><div>
+      <h2>Add Violentmonkey to Firefox</h2>
+      <p>It is the add-on that runs the alarm script.</p>
+      <a class="go" href="https://addons.mozilla.org/firefox/addon/violentmonkey/" target="_blank">Get Violentmonkey</a>
+    </div></li>
+    <li><span class="n">2</span><div>
+      <h2>Install the alarm script</h2>
+      <p>A Violentmonkey page opens. Press <b>Install</b> there. Do this step again whenever you change SETTINGS.txt.</p>
+      <a class="go" href="/discord-alarm.user.js" target="_blank">Install the script</a>
+    </div></li>
+    <li><span class="n">3</span><div>
+      <h2>Open Discord in Firefox and log in</h2>
+      <p>Use the account you want to be woken up for. Leave this tab on this server and use your normal Discord app for everything else, including calls.</p>
+      <p>Right-click the tab and choose <b>Pin Tab</b>. The bar at the top of this page turns green when the alarm is watching.</p>
+      <a class="go" href="{{LINK}}" target="_blank">Open Discord</a>
+    </div></li>
+    <li><span class="n">4</span><div>
+      <h2>Add your phone</h2>
+      <p>Install <b>ntfy</b> from the Play Store or App Store. Tap <b>+</b> and type this name exactly:</p>
+      <span class="name">{{TOPIC}}</span>
+      <p>Keep it to yourself. Anyone who has it can ring your phone.</p>
+      <ul>
+        <li><b>Android:</b> turn on "Instant delivery in doze mode" when you add it. In ntfy's settings turn on <b>Keep alerting for highest priority</b>. In the phone's settings for ntfy, set the battery to unrestricted. Turn the alarm volume all the way up.</li>
+        <li><b>iPhone:</b> it makes one short sound and can't keep ringing, so count on the PC.</li>
+      </ul>
+    </div></li>
+    <li><span class="n">5</span><div>
+      <h2>Test it the way you will sleep</h2>
+      <p>Unplug your headphones, or the siren only plays in them. Then press <b>Test everything</b> in the alarm window. Within 10 seconds the PC gets very loud and the phone rings.</p>
+      <p>If either one stays quiet, fix it before you sleep.</p>
+    </div></li>
+  </ol>
+  <h2>Before you sleep</h2>
+  <ul>
+    <li>The alarm window is green.</li>
+    <li>The PC is plugged in. On a laptop the lid stays open.</li>
+    <li>Windows Update is paused: Settings &gt; Windows Update &gt; Pause updates. A restart at night turns the alarm off and drops your call.</li>
+    <li>The phone is charging with its alarm volume up.</li>
+  </ul>
+</main>
+<script>
+  document.getElementById("other").hidden = navigator.userAgent.includes("Firefox/");
+  const bar = document.getElementById("state");
+  async function look() {
+    let text = "The alarm window is closed. Open START ALARM again.";
+    try { text = await (await fetch("/state")).text(); } catch {}
+    bar.className = text === "ok" ? "ok" : "";
+    bar.textContent = text === "ok" ? "Alarm is on. Firefox is watching Discord." : "Not watching yet. " + text.replace(" Press Setup steps.", " Do the steps below.");
+  }
+  look();
+  setInterval(look, 2000);
+</script>
+</html>

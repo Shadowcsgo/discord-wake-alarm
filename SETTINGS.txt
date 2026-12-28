@@ -1,0 +1,22 @@
+# WHO AND WHERE TO WATCH
+#
+# These IDs are the ones this alarm was first made for. Swap them for your own.
+# You can add as many channels and people as you like: put commas between them.
+#
+# To get an ID: in Discord open User Settings > Advanced and turn on Developer Mode.
+# Then right-click a server, channel or person and choose "Copy ID".
+#
+# After changing anything: save this file, close the alarm, open START ALARM again,
+# press "Setup steps" and do step 2 (install the script) again.
+
+# The server to watch (only one)
+server = 1401859753042247690
+
+# Rings when someone on your list joins one of these voice channels
+voice channels = 1585364716635562216
+
+# Rings when someone on your list pings you in one of these text channels
+text channels = 1586485509952241839
+
+# Your list: only these people can ring you
+people = 155427034355466240, 159113184756760577, 931384907073208361, 1437155246551072970

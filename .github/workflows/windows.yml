@@ -1,0 +1,19 @@
+name: Windows test
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add a virtual sound card
+        shell: powershell
+        run: |
+          git clone -q https://github.com/LABSN/sound-ci-helpers "$env:TEMP\sound"
+          git -C "$env:TEMP\sound" checkout -q 19599c3a177e6420c061a473b5aa63d1bc73c925
+          & "$env:TEMP\sound\windows\setup_sound.ps1"
+      - name: Test the alarm
+        shell: powershell
+        run: ./test/windows.ps1
