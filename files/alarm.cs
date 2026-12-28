@@ -305,10 +305,10 @@ namespace DiscordAlarm
         readonly object gate = new object();
         Run current;
 
-        // Why nothing can be heard. Empty as long as one output plays.
+        // Why nothing can be heard. Empty as long as one output plays, and while they are still starting.
         public string Error
         {
-            get { lock (gate) return current == null || current.Playing > 0 ? null : current.Error; }
+            get { lock (gate) return current == null || current.Playing > 0 || current.Clock.Elapsed.TotalSeconds < 2 ? null : current.Error; }
         }
 
         public bool Ringing

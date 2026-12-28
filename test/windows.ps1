@@ -108,6 +108,7 @@ try {
     [void](Send 'ring' 'Zoe joined the call')
     $text = Wait-For { $t = Get-AlarmText; if ($t -like '*Zoe joined*STOP*' -or $t -like '*STOP*Zoe joined*') { $t } } 5
     Check 'ring shows who and a STOP button' $text $text
+    Check 'no sound warning while it starts' ($text -notlike '*No sound*')
     $early = [Sound]::Peak(400)
     Start-Sleep 5
     $full = [Sound]::Peak(1000)
